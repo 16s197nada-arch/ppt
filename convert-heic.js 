@@ -1,0 +1,40 @@
+// convert-heic.js
+const fs = require("fs-extra");
+const path = require("path");
+const heicConvert = require("heic-convert");
+
+// 📂 Change this to your images folder
+const folderPath = path.join(__dirname, "src/pages");
+
+async function convertHeicToJpg() {
+  const files = await fs.readdir(folderPath);
+
+  for (const file of files) {
+    if (file.toLowerCase().endsWith(".heic")) {
+      const inputPath = path.join(folderPath, file);
+      const outputPath = path.join(
+        folderPath,
+        file.replace(/\.heic$/i, ".jpg")
+      );
+
+      console.log(`Converting: ${file} → ${path.basename(outputPath)}`);
+
+      const inputBuffer = await fs.readFile(inputPath);
+
+      const outputBuffer = await heicConvert({
+        buffer: inputBuffer, // the HEIC file buffer
+        format: "JPEG",      // output format
+        quality: 1           // 0 to 1 (1 = best)
+      });
+
+      await fs.writeFile(outputPath, outputBuffer);
+      console.log(`✅ Saved: ${outputPath}`);
+    }
+  }
+
+  console.log("🎉 Conversion complete!");
+}
+
+convertHeicToJpg().catch((err) => {
+  console.error("❌ Error converting HEIC files:", err);
+});
